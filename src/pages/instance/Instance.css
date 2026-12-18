@@ -392,7 +392,7 @@
 }
 
 .details-meter {
-  --meter-color: var(--gray-12);
+  --meter-color: var(--accent-9);
   display: flex;
   min-width: 0;
   flex-direction: column;
@@ -403,7 +403,7 @@
 }
 
 .details-meter--warning {
-  --meter-color: var(--amber-9);
+  --meter-color: var(--accent-10);
 }
 
 .details-meter--critical {
@@ -437,7 +437,7 @@
 }
 
 .details-meter--warning .details-meter-value {
-  color: var(--amber-11);
+  color: var(--accent-11);
 }
 
 .details-meter--critical .details-meter-value {
@@ -492,23 +492,23 @@
 }
 
 .details-stat--up {
-  --stat-color: var(--gray-11);
-  --stat-soft: var(--gray-a3);
+  --stat-color: var(--accent-11);
+  --stat-soft: var(--accent-a3);
 }
 
 .details-stat--down {
-  --stat-color: var(--gray-11);
-  --stat-soft: var(--gray-a3);
+  --stat-color: var(--accent-11);
+  --stat-soft: var(--accent-a3);
 }
 
 .details-stat--load {
-  --stat-color: var(--gray-11);
-  --stat-soft: var(--gray-a3);
+  --stat-color: var(--accent-11);
+  --stat-soft: var(--accent-a3);
 }
 
 .details-stat--uptime {
-  --stat-color: var(--gray-11);
-  --stat-soft: var(--gray-a3);
+  --stat-color: var(--accent-11);
+  --stat-soft: var(--accent-a3);
 }
 
 .details-stat-icon {

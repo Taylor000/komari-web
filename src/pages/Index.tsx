@@ -320,12 +320,14 @@ const TopCard: React.FC<TopCardProps> = React.memo(
       <div
         className={`summary-stat summary-stat--${tone} summary-stat--${cardKey}`}
       >
-        <div className="summary-stat-icon" aria-hidden="true">
-          <Icon size={20} strokeWidth={1.8} />
-          {showOnlineIndicator && <span className="summary-online-dot" />}
+        <div className="summary-stat-header">
+          <span className="summary-stat-label">{title}</span>
+          <div className="summary-stat-icon" aria-hidden="true">
+            <Icon size={20} strokeWidth={1.8} />
+            {showOnlineIndicator && <span className="summary-online-dot" />}
+          </div>
         </div>
         <div className="summary-stat-content">
-          <span className="summary-stat-label">{title}</span>
           {Array.isArray(value) ? (
             <span className="summary-stat-value summary-stat-value--lines">
               {value.map((line, i) => (

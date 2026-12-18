@@ -1,6 +1,6 @@
 /* CSS Variables */
 :root {
-  --loading-color: var(--gray-11);
+  --loading-color: var(--accent-9);
   --loading-width: 100px;
 }
 

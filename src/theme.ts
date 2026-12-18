@@ -1,4 +1,4 @@
 export const CUSTOM_THEME = {
-  color: "gray",
-  gray: "gray",
+  color: "sky",
+  gray: "slate",
 } as const;

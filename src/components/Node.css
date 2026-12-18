@@ -24,6 +24,8 @@
   border-radius: 1rem;
   background: var(--surface);
   box-shadow: var(--surface-shadow);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
   filter: none;
   -webkit-mask: none;
   mask: none;
@@ -58,7 +60,7 @@
 
 .node-card:focus-within {
   box-shadow:
-    0 0 0 2px var(--gray-a7),
+    0 0 0 2px var(--accent-a7),
     var(--surface-shadow-hover);
 }
 
@@ -106,11 +108,11 @@
 }
 
 .node-card-title-link:focus-visible {
-  box-shadow: 0 0 0 2px var(--gray-a7);
+  box-shadow: 0 0 0 2px var(--accent-a7);
 }
 
 .node-card-title-link:hover .node-card-name {
-  color: var(--gray-11);
+  color: var(--accent-11);
 }
 
 /* 服务器名称：与卡片正文同一字阶，单行省略，悬停显示全名 */
@@ -593,7 +595,7 @@
 
 .usage-bar-fill--green,
 .usage-bar-fill--orange {
-  --usage-color: var(--gray-12);
+  --usage-color: var(--accent-9);
 }
 
 .usage-bar-fill--red {
@@ -684,7 +686,7 @@
 @media (hover: hover) and (pointer: fine) {
   .node-card:hover {
     z-index: 2;
-    border-color: var(--gray-a6);
+    border-color: var(--accent-a6);
     box-shadow: var(--surface-shadow-hover);
     transform: translateY(-2px);
   }

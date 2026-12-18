@@ -384,22 +384,34 @@ const NodeDisplay: React.FC<NodeDisplayProps> = ({ nodes, liveData }) => {
 
             <div className="group-summary-metrics">
               <div className="group-summary-metric">
-                <Text size="1" color="gray">
+                <Text size="1" color="gray" className="group-summary-label">
                   {t("network_speed")}
                 </Text>
-                <Text size="2" weight="medium" className="whitespace-nowrap">
-                  ↑ {formatSpeed(selectedGroupStats.up)} / ↓{" "}
-                  {formatSpeed(selectedGroupStats.down)}
-                </Text>
+                <div className="group-summary-values">
+                  <span className="group-summary-line">
+                    <span className="group-summary-direction">↑</span>
+                    {formatSpeed(selectedGroupStats.up)}
+                  </span>
+                  <span className="group-summary-line">
+                    <span className="group-summary-direction">↓</span>
+                    {formatSpeed(selectedGroupStats.down)}
+                  </span>
+                </div>
               </div>
               <div className="group-summary-metric">
-                <Text size="1" color="gray">
+                <Text size="1" color="gray" className="group-summary-label">
                   {t("nodeCard.totalTraffic")}
                 </Text>
-                <Text size="2" weight="medium" className="whitespace-nowrap">
-                  ↑ {formatBytes(selectedGroupStats.totalUp)} / ↓{" "}
-                  {formatBytes(selectedGroupStats.totalDown)}
-                </Text>
+                <div className="group-summary-values">
+                  <span className="group-summary-line">
+                    <span className="group-summary-direction">↑</span>
+                    {formatBytes(selectedGroupStats.totalUp)}
+                  </span>
+                  <span className="group-summary-line">
+                    <span className="group-summary-direction">↓</span>
+                    {formatBytes(selectedGroupStats.totalDown)}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
