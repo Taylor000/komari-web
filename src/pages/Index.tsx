@@ -242,6 +242,7 @@ const Index = () => {
         <NodeDisplay
           nodes={nodeList ?? []}
           liveData={live_data?.data ?? { online: [], data: {} }}
+          rates={rateTable.rates}
         />
       </>
     );

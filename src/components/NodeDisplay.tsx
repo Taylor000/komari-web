@@ -27,6 +27,11 @@ import { compareNodesByAdminOrder } from "@/utils/nodeOrder";
 import SubscriptionDisplay, { getRemainingDays } from "./SubscriptionDisplay";
 import { fetchPublicSubscriptions } from "@/lib/subscriptions";
 import type { Subscription } from "@/types/Subscription";
+import {
+  fallbackRateTable,
+  formatCny,
+  summarizeCost,
+} from "@/utils/costHelper";
 import "./NodeDisplay.css";
 
 export type ViewMode = "grid" | "table";
@@ -56,9 +61,14 @@ function isSubscriptionExpiringWithinSevenDays(expiresAt: string) {
 interface NodeDisplayProps {
   nodes: NodeBasicInfo[];
   liveData: LiveData;
+  rates?: Record<string, number>;
 }
 
-const NodeDisplay: React.FC<NodeDisplayProps> = ({ nodes, liveData }) => {
+const NodeDisplay: React.FC<NodeDisplayProps> = ({
+  nodes,
+  liveData,
+  rates = fallbackRateTable.rates,
+}) => {
   const [t] = useTranslation();
   const [viewMode, setViewMode] = useLocalStorage<ViewMode>(
     "nodeViewMode",
@@ -75,7 +85,7 @@ const NodeDisplay: React.FC<NodeDisplayProps> = ({ nodes, liveData }) => {
   );
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [subscriptionsLoaded, setSubscriptionsLoaded] = useState(false);
-  const [, setExpirationDateKey] = useState(() =>
+  const [expirationDateKey, setExpirationDateKey] = useState(() =>
     new Date().toDateString(),
   );
   const searchRef = useRef<HTMLInputElement>(null);
@@ -128,12 +138,20 @@ const NodeDisplay: React.FC<NodeDisplayProps> = ({ nodes, liveData }) => {
     return counts;
   }, [nodes]);
 
-  const expiringNodes = orderedNodes.filter((node) =>
-    isNodeExpiringWithinSevenDays(node.expired_at),
+  const expiringNodes = useMemo(
+    () =>
+      orderedNodes.filter((node) =>
+        isNodeExpiringWithinSevenDays(node.expired_at),
+      ),
+    [expirationDateKey, orderedNodes],
   );
 
-  const expiringSubscriptions = subscriptions.filter((item) =>
-    isSubscriptionExpiringWithinSevenDays(item.expires_at),
+  const expiringSubscriptions = useMemo(
+    () =>
+      subscriptions.filter((item) =>
+        isSubscriptionExpiringWithinSevenDays(item.expires_at),
+      ),
+    [expirationDateKey, subscriptions],
   );
 
   const expiringServiceCount =
@@ -188,6 +206,33 @@ const NodeDisplay: React.FC<NodeDisplayProps> = ({ nodes, liveData }) => {
       { online: 0, totalUp: 0, totalDown: 0, up: 0, down: 0 },
     );
   }, [liveData, selectedGroupNodes]);
+
+  const selectedGroupCost = useMemo(() => {
+    if (activeContent === "subscriptions") {
+      return summarizeCost(
+        subscriptions.filter((item) => item.show_price),
+        rates,
+      );
+    }
+    return summarizeCost(selectedGroupNodes, rates);
+  }, [activeContent, rates, selectedGroupNodes, subscriptions]);
+
+  const showGroupSummary =
+    activeContent === "subscriptions" ||
+    (activeContent === "servers" && selectedGroup !== "all");
+  const showNetworkMetrics =
+    activeContent === "servers" && selectedGroup !== "all";
+  const summaryTitle =
+    activeContent === "subscriptions"
+      ? t("subscriptions.title")
+      : selectedGroup;
+  const summarySubtitle =
+    activeContent === "subscriptions"
+      ? t("subscriptions.count", { count: subscriptions.length })
+      : t("nodeCard.groupAvailability", {
+          online: selectedGroupStats.online,
+          total: selectedGroupNodes.length,
+        });
 
   // 键盘快捷键支持
   useEffect(() => {
@@ -359,57 +404,78 @@ const NodeDisplay: React.FC<NodeDisplayProps> = ({ nodes, liveData }) => {
           </div>
         </div>
 
-        {activeContent === "servers" && selectedGroup !== "all" && (
+        {showGroupSummary && (
           <div
             className="group-summary"
             role="group"
             aria-label={t("nodeCard.groupSummary", {
-              group: selectedGroup,
+              group: summaryTitle,
             })}
           >
             <div className="group-summary-identity">
               <div className="group-summary-title">
                 <span className="group-summary-dot" aria-hidden="true" />
                 <Text size="2" weight="medium">
-                  {selectedGroup}
+                  {summaryTitle}
                 </Text>
               </div>
               <Text size="1" color="gray" className="whitespace-nowrap">
-                {t("nodeCard.groupAvailability", {
-                  online: selectedGroupStats.online,
-                  total: selectedGroupNodes.length,
-                })}
+                {summarySubtitle}
               </Text>
             </div>
 
-            <div className="group-summary-metrics">
+            <div
+              className="group-summary-metrics"
+              data-count={showNetworkMetrics ? 3 : 1}
+            >
+              {showNetworkMetrics && (
+                <>
+                  <div className="group-summary-metric">
+                    <Text size="1" color="gray" className="group-summary-label">
+                      {t("network_speed")}
+                    </Text>
+                    <div className="group-summary-values">
+                      <span className="group-summary-line">
+                        <span className="group-summary-direction">↑</span>
+                        {formatSpeed(selectedGroupStats.up)}
+                      </span>
+                      <span className="group-summary-line">
+                        <span className="group-summary-direction">↓</span>
+                        {formatSpeed(selectedGroupStats.down)}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="group-summary-metric">
+                    <Text size="1" color="gray" className="group-summary-label">
+                      {t("nodeCard.totalTraffic")}
+                    </Text>
+                    <div className="group-summary-values">
+                      <span className="group-summary-line">
+                        <span className="group-summary-direction">↑</span>
+                        {formatBytes(selectedGroupStats.totalUp)}
+                      </span>
+                      <span className="group-summary-line">
+                        <span className="group-summary-direction">↓</span>
+                        {formatBytes(selectedGroupStats.totalDown)}
+                      </span>
+                    </div>
+                  </div>
+                </>
+              )}
               <div className="group-summary-metric">
                 <Text size="1" color="gray" className="group-summary-label">
-                  {t("network_speed")}
+                  {t("cost_overview", { defaultValue: "成本统计" })}
                 </Text>
                 <div className="group-summary-values">
                   <span className="group-summary-line">
-                    <span className="group-summary-direction">↑</span>
-                    {formatSpeed(selectedGroupStats.up)}
+                    {selectedGroupCost.count === 0
+                      ? "--/月"
+                      : `${formatCny(selectedGroupCost.monthly)}/月`}
                   </span>
                   <span className="group-summary-line">
-                    <span className="group-summary-direction">↓</span>
-                    {formatSpeed(selectedGroupStats.down)}
-                  </span>
-                </div>
-              </div>
-              <div className="group-summary-metric">
-                <Text size="1" color="gray" className="group-summary-label">
-                  {t("nodeCard.totalTraffic")}
-                </Text>
-                <div className="group-summary-values">
-                  <span className="group-summary-line">
-                    <span className="group-summary-direction">↑</span>
-                    {formatBytes(selectedGroupStats.totalUp)}
-                  </span>
-                  <span className="group-summary-line">
-                    <span className="group-summary-direction">↓</span>
-                    {formatBytes(selectedGroupStats.totalDown)}
+                    {selectedGroupCost.count === 0
+                      ? "--/年"
+                      : `${formatCny(selectedGroupCost.yearly)}/年`}
                   </span>
                 </div>
               </div>
