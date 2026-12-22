@@ -80,7 +80,7 @@
       "route": "回程线路",
       "routeAutoOption": "自动（{{route}}）",
       "routeAutoEmpty": "自动（暂未识别）",
-      "routeDescription": "默认显示每天自动探测的结果；手动选择后以手动为准。",
+      "routeDescription": "默认显示每周一自动探测的结果；手动选择后以手动为准。",
       "editInfo": "编辑信息",
       "hidden": "隐藏节点",
       "hidden_description": "在未登陆的情况下隐藏该节点",
