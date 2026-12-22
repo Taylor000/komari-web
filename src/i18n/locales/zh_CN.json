@@ -349,7 +349,6 @@
       "telecom": "电信",
       "unicom": "联通"
     },
-    "carrierLossLabel": "丢包",
     "carrierLossNoData": "{{carrier}}暂无延迟数据",
     "carrierLossOffline": "{{carrier}}线路离线",
     "carrierLossTitle": "三网监测",

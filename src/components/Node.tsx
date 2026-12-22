@@ -330,9 +330,11 @@ function NetworkMetric({
         <span className="node-network-speed" aria-label={`${label}: ${speed}`}>
           {speed}
         </span>
-        <span className="node-network-total">
-          <span>{totalLabel}</span>
-          <strong>{total}</strong>
+        <span
+          className="node-network-total"
+          aria-label={`${totalLabel}: ${total}`}
+        >
+          {total}
         </span>
       </span>
     </div>
@@ -511,12 +513,6 @@ const CarrierLossOverview = React.memo(
         className="node-carrier-loss"
         aria-label={t("nodeCard.carrierLossTitle")}
       >
-        <div className="node-section-heading">
-          <span>{t("nodeCard.carrierLossTitle")}</span>
-          <span className="node-section-meta">
-            {t("nodeCard.carrierLossWindow")}
-          </span>
-        </div>
         <div className="node-carrier-loss-grid">
           {carriers.map(({ key, namePattern }) => {
             const carrierStats = stats.filter(
@@ -560,23 +556,8 @@ const CarrierLossOverview = React.memo(
                 aria-label={`${stateLabel}${routeLabel}`}
                 title={`${stateLabel} · ${t("nodeCard.carrierLossWindow")}${routeLabel}`}
               >
-                <span className="node-carrier-loss-chip" aria-hidden="true">
-                  {label}
-                </span>
-                <span className="node-carrier-loss-copy">
-                  <span
-                    className={`node-carrier-loss-latency node-carrier-tone--${latencyTone}`}
-                  >
-                    {latencyValue}
-                  </span>
-                  <span className="node-carrier-loss-sub">
-                    {t("nodeCard.carrierLossLabel")}
-                    <span
-                      className={`node-carrier-loss-value node-carrier-tone--${lossTone}`}
-                    >
-                      {lossValue}
-                    </span>
-                  </span>
+                <span className="node-carrier-loss-head">
+                  <span className="node-carrier-loss-name">{label}</span>
                   {route && (
                     <span
                       className={`node-carrier-route${route.premium ? " node-carrier-route--premium" : ""}`}
@@ -584,6 +565,18 @@ const CarrierLossOverview = React.memo(
                       {route.short}
                     </span>
                   )}
+                </span>
+                <span className="node-carrier-loss-stats">
+                  <span
+                    className={`node-carrier-loss-latency node-carrier-tone--${latencyTone}`}
+                  >
+                    {latencyValue}
+                  </span>
+                  <span
+                    className={`node-carrier-loss-value node-carrier-tone--${lossTone}`}
+                  >
+                    {lossValue}
+                  </span>
                 </span>
               </div>
             );
