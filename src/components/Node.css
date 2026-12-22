@@ -358,6 +358,27 @@
   letter-spacing: -0.01em;
 }
 
+.node-carrier-route {
+  overflow: hidden;
+  max-width: 100%;
+  align-self: flex-start;
+  margin-top: 0.1rem;
+  padding: 0.1rem 0.28rem;
+  border-radius: 0.3rem;
+  background: var(--gray-a3);
+  color: var(--gray-11);
+  font-size: 0.6rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.node-carrier-route--premium {
+  background: var(--amber-a3);
+  color: var(--amber-11);
+}
+
 .node-carrier-loss .node-carrier-tone--unavailable {
   color: var(--gray-9);
 }
@@ -765,6 +786,10 @@
 
   .node-carrier-loss-copy {
     align-items: center;
+  }
+
+  .node-carrier-route {
+    align-self: center;
   }
 
   .node-grid {

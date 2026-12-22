@@ -15,6 +15,7 @@ import Tips from "./ui/tips";
 
 import { formatBytes, formatUptime } from "@/utils/unitHelper";
 import { resolveLifetime } from "@/utils/lifetime";
+import { resolveRoute, type Carrier, type RouteMap } from "@/utils/route";
 
 interface NodeProps {
   basic: NodeBasicInfo;
@@ -216,7 +217,12 @@ const Node = React.memo(({ basic, live, online }: NodeProps) => {
             </div>
           </section>
 
-          <CarrierLossOverview ping={liveData.ping} online={online} />
+          <CarrierLossOverview
+            ping={liveData.ping}
+            online={online}
+            routeAuto={basic.route_auto}
+            routeManual={basic.route_manual}
+          />
         </Flex>
         <NodeCardFooter
           basic={basic}
@@ -440,15 +446,15 @@ function NodeCardFooter({
   );
 }
 
-type CarrierKey = "mobile" | "unicom" | "telecom";
-
 type CarrierLossOverviewProps = {
   ping: { [taskId: string]: PingStat } | undefined;
   online: boolean;
+  routeAuto?: RouteMap;
+  routeManual?: RouteMap;
 };
 
 const carriers: Array<{
-  key: CarrierKey;
+  key: Carrier;
   namePattern: RegExp;
 }> = [
   { key: "mobile", namePattern: /移动|mobile|cmcc/i },
@@ -496,7 +502,7 @@ const average = (values: number[]) =>
     : null;
 
 const CarrierLossOverview = React.memo(
-  ({ ping, online }: CarrierLossOverviewProps) => {
+  ({ ping, online, routeAuto, routeManual }: CarrierLossOverviewProps) => {
     const [t] = useTranslation();
     const stats = Object.values(ping ?? {});
 
@@ -541,14 +547,18 @@ const CarrierLossOverview = React.memo(
                     loss: lossValue,
                   })
               : t("nodeCard.carrierLossOffline", { carrier: label });
+            const route = resolveRoute(key, routeAuto, routeManual);
+            const routeLabel = route
+              ? ` · ${t(route.manual ? "nodeCard.routeManual" : "nodeCard.routeAuto", { route: route.label })}`
+              : "";
 
             return (
               <div
                 key={key}
                 className={`node-carrier-loss-card node-carrier-loss-card--${tone}`}
                 role="group"
-                aria-label={stateLabel}
-                title={`${stateLabel} · ${t("nodeCard.carrierLossWindow")}`}
+                aria-label={`${stateLabel}${routeLabel}`}
+                title={`${stateLabel} · ${t("nodeCard.carrierLossWindow")}${routeLabel}`}
               >
                 <span className="node-carrier-loss-chip" aria-hidden="true">
                   {label}
@@ -567,6 +577,13 @@ const CarrierLossOverview = React.memo(
                       {lossValue}
                     </span>
                   </span>
+                  {route && (
+                    <span
+                      className={`node-carrier-route${route.premium ? " node-carrier-route--premium" : ""}`}
+                    >
+                      {route.short}
+                    </span>
+                  )}
                 </span>
               </div>
             );

@@ -1,5 +1,6 @@
 import React from "react";
 import { useRPC2Call } from "./RPC2Context";
+import type { RouteMap } from "@/utils/route";
 
 export type NodeBasicInfo = {
   /** 节点唯一标识符 */
@@ -57,6 +58,10 @@ export type NodeBasicInfo = {
   created_at: string;
   /** 更新时间 */
   updated_at: string;
+  /** 自动探测的三网回程线路 */
+  route_auto?: RouteMap;
+  /** 手动指定的三网回程线路，优先于自动结果 */
+  route_manual?: RouteMap;
   ipv4?: string; 
   ipv6?: string;
 };
@@ -121,6 +126,8 @@ export const NodeListProvider: React.FC<{ children: React.ReactNode }> = ({
           purchased_at: n.purchased_at ?? "",
           created_at: n.created_at ?? "",
           updated_at: n.updated_at ?? "",
+          route_auto: n.route_auto,
+          route_manual: n.route_manual,
           ipv4: n.ipv4,
           ipv6: n.ipv6,
         }));

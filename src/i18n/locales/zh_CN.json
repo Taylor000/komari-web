@@ -77,6 +77,10 @@
       "uuid": "UUID"
     },
     "nodeEdit": {
+      "route": "回程线路",
+      "routeAutoOption": "自动（{{route}}）",
+      "routeAutoEmpty": "自动（暂未识别）",
+      "routeDescription": "默认显示每天自动探测的结果；手动选择后以手动为准。",
       "editInfo": "编辑信息",
       "hidden": "隐藏节点",
       "hidden_description": "在未登陆的情况下隐藏该节点",
@@ -351,6 +355,8 @@
     "carrierLossTitle": "三网监测",
     "carrierLossValue": "{{carrier}}平均延迟 {{latency}}，丢包率 {{loss}}",
     "carrierLossWindow": "最近 1 小时均值",
+    "routeAuto": "回程线路 {{route}}",
+    "routeManual": "回程线路 {{route}}（手动）",
     "clickToViewPing": "点击查看延迟图表",
     "contentPanelMeta": "{{groups}} 个服务器分组 · {{subscriptions}} 项订阅",
     "contentPanelTitle": "分组",

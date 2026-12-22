@@ -1,3 +1,4 @@
+import { CARRIERS, ROUTE_LABELS, type RouteMap } from "@/utils/route";
 import React, { useState } from "react";
 import {
   NodeDetailsProvider,
@@ -1632,9 +1633,14 @@ function EditButton({ node }: { node: NodeDetail }) {
   const [selectedGroup, setSelectedGroup] = useState(node.group || "");
   const [traffic_limit, setTrafficLimit] = useState(0);
   const [traffic_limit_type, setTrafficLimitType] = useState("sum");
+  const [routeManual, setRouteManual] = useState<RouteMap>({});
   const [purchasedAt, setPurchasedAt] = useState(() =>
     toDateTimeLocalValue(node.purchased_at),
   );
+
+  React.useEffect(() => {
+    if (open) setRouteManual(node.route_manual ?? {});
+  }, [node.route_manual, open]);
 
   React.useEffect(() => {
     if (open) setPurchasedAt(toDateTimeLocalValue(node.purchased_at));
@@ -1669,6 +1675,7 @@ function EditButton({ node }: { node: NodeDetail }) {
           hidden,
           traffic_limit,
           traffic_limit_type,
+          route_manual: routeManual,
           purchased_at: purchasedAtValue,
         }),
         headers: {
@@ -1782,6 +1789,54 @@ function EditButton({ node }: { node: NodeDetail }) {
             />
             <Text as="div" size="1" color="gray" mt="1">
               {t("admin.nodeTable.purchasedAtTips")}
+            </Text>
+          </div>
+          <div>
+            <label className="block mb-1 text-sm font-medium text-muted-foreground">
+              {t("admin.nodeEdit.route")}
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {CARRIERS.map((carrier) => {
+                const auto = node.route_auto?.[carrier];
+                const manual = routeManual[carrier];
+                const options =
+                  manual && !ROUTE_LABELS.includes(manual)
+                    ? [manual, ...ROUTE_LABELS]
+                    : ROUTE_LABELS;
+                return (
+                  <div key={carrier}>
+                    <Text as="div" size="1" color="gray" mb="1">
+                      {t(`nodeCard.carrier.${carrier}`)}
+                    </Text>
+                    <Select.Root
+                      value={manual || "__auto__"}
+                      onValueChange={(value) =>
+                        setRouteManual((current) => ({
+                          ...current,
+                          [carrier]: value === "__auto__" ? "" : value,
+                        }))
+                      }
+                    >
+                      <Select.Trigger className="w-full" />
+                      <Select.Content position="popper">
+                        <Select.Item value="__auto__">
+                          {auto
+                            ? t("admin.nodeEdit.routeAutoOption", { route: auto })
+                            : t("admin.nodeEdit.routeAutoEmpty")}
+                        </Select.Item>
+                        {options.map((label) => (
+                          <Select.Item key={label} value={label}>
+                            {label}
+                          </Select.Item>
+                        ))}
+                      </Select.Content>
+                    </Select.Root>
+                  </div>
+                );
+              })}
+            </div>
+            <Text as="div" size="1" color="gray" mt="1">
+              {t("admin.nodeEdit.routeDescription")}
             </Text>
           </div>
           <div>
